@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Order & Delivery System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(135deg,#f8fafc,#dbeafe);padding:20px}
+.container{max-width:900px;margin:auto}
+h1{text-align:center;color:#1e3a8a;margin-bottom:20px}
+.card{background:#fff;padding:25px;border-radius:15px;box-shadow:0 10px 25px rgba(0,0,0,.15);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+label{display:block;margin-bottom:5px;font-weight:bold}
+input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px}
+button{width:100%;padding:14px;background:#2563eb;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:20px}
+button:hover{background:#1d4ed8}
+.summary{margin-top:20px;background:#eff6ff;padding:15px;border-radius:10px}
+.order-card{background:#fff;padding:15px;border-left:6px solid green;border-radius:10px;box-shadow:0 5px 10px rgba(0,0,0,.1);margin-top:15px}
+.delete-btn{background:#dc2626}
+.success{color:green;text-align:center;font-weight:bold;margin-top:10px}
+.error{color:red;text-align:center;margin-top:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🍔 Smart Food Delivery System</h1>
+<div class="card">
+<div class="grid">
+<div><label>Customer Name</label><input id="customer"></div>
+<div><label>Food Type</label><select id="food">
+<option value="">Select Food</option>
+<option>Pizza</option><option>Burger</option><option>Biryani</option><option>Pasta</option><option>Sandwich</option>
+</select></div>
+<div><label>Delivery Distance (KM)</label><input type="number" id="distance"></div>
+<div><label>Delivery Duration (Minutes)</label><input type="number" id="duration"></div>
+</div>
+<button onclick="placeOrder()">Place Order</button>
+<div id="message"></div>
+<div class="summary">
+<p>Food Cost: ₹<span id="foodCost">0</span></p>
+<p>Delivery Charge: ₹<span id="deliveryCharge">0</span></p>
+<p>Total Amount: ₹<span id="totalAmount">0</span></p>
+</div>
+</div>
+<div class="card"><h2>Order History</h2><div id="orders"></div></div>
+</div>
+<script>
+let orders=JSON.parse(localStorage.getItem("orders"))||[];
+const prices={Pizza:250,Burger:150,Biryani:220,Pasta:180,Sandwich:120};
+food.onchange=updateSummary;
+distance.oninput=updateSummary;
+function updateSummary(){
+let f=food.value,d=parseFloat(distance.value)||0,c=prices[f]||0,dc=d*10;
+foodCost.textContent=c;deliveryCharge.textContent=dc;totalAmount.textContent=c+dc;
+}
+function placeOrder(){
+let c=customer.value.trim(),f=food.value,d=distance.value,t=duration.value;
+if(!c){message.innerHTML="<div class=error>Enter customer name</div>";return;}
+if(!f){message.innerHTML="<div class=error>Select food</div>";return;}
+if(d<=0||t<=0){message.innerHTML="<div class=error>Enter valid values</div>";return;}
+let fc=prices[f],del=d*10,total=fc+del;
+orders.unshift({customer:c,food:f,foodCost:fc,distance:d,duration:t,deliveryCharge:del,total:total,time:new Date().toLocaleString()});
+localStorage.setItem("orders",JSON.stringify(orders));
+message.innerHTML="<div class=success>Order Confirmed!</div>";
+customer.value="";food.value="";distance.value="";duration.value="";
+updateSummary();displayOrders();
+}
+function displayOrders(){
+orders.innerHTML="";
+let cont=document.getElementById("orders");
+if(window.orders.length==0){cont.innerHTML="No Orders";return;}
+cont.innerHTML=window.orders.map((o,i)=>`<div class="order-card">
+<p><b>${o.customer}</b></p>
+<p>${o.food}</p>
+<p>Total: ₹${o.total}</p>
+<p>${o.distance} KM | ${o.duration} Min</p>
+<p>${o.time}</p>
+<button class="delete-btn" onclick="deleteOrder(${i})">Delete</button>
+</div>`).join("");
+}
+function deleteOrder(i){window.orders.splice(i,1);localStorage.setItem("orders",JSON.stringify(window.orders));displayOrders();}
+displayOrders();updateSummary();
+</script>
+</body></html>
